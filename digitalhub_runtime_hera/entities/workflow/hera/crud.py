@@ -87,7 +87,7 @@ def new_workflow_hera(
     if code is not None and code_src is not None:
         raise ValueError("Only one of 'code' or 'code_src' can be provided.")
 
-    return new_workflow(
+    workflow = new_workflow(
         project=project,
         name=name,
         kind=EntityKinds.WORKFLOW_HERA.value,
@@ -104,3 +104,4 @@ def new_workflow_hera(
         image=image,
         tag=tag,
     )
+    return typing.cast("WorkflowHera", workflow)

@@ -41,14 +41,6 @@
         "lineCount": 1
       }
     ],
-    "digitalhub_runtime_hera/entities/workflow/hera/crud.py": [
-      {
-        "rule": "invalid-explicit-return",
-        "startColumn": 11,
-        "endColumn": 5,
-        "lineCount": 17
-      }
-    ],
     "digitalhub_runtime_hera/entities/workflow/hera/entity.py": [
       {
         "rule": "incompatible-mutable-override",
