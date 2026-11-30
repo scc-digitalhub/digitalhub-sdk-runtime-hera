@@ -24,7 +24,7 @@ class HeraSourceCode(HandlerSourceCode):
 
     DEFAULT_LANG: ClassVar[str | None] = "python"
     REQUIRE_HANDLER: ClassVar[bool] = True
-    lang: SourceLang = Field(default=SourceLang.PYTHON.value)
+    lang: SourceLang = Field(default=SourceLang.PYTHON, validate_default=True)
 
 
 SourceValidator = HeraSourceCode
@@ -45,8 +45,8 @@ class BuildValidator(BaseModel):
 
     model_config = ConfigDict(use_enum_values=True)
 
-    base64: str = None
+    base64: str | None = None
     "Argo workflow (base64 encoded)."
 
-    lang: BuildLang = Field(default=BuildLang.YAML.value)
+    lang: BuildLang = Field(default=BuildLang.YAML, validate_default=True)
     "Argo workflow language (hint)."
