@@ -5,19 +5,24 @@
 from __future__ import annotations
 
 import shutil
+import typing
 from collections.abc import Callable
 
 from digitalhub.plugins import ExecutableActions, Runtime
 from digitalhub.utils.logger.logger import get_logger
 
+from digitalhub_runtime_hera.entities.run._base.spec import RunSpecHeraRun
 from digitalhub_runtime_hera.utils.configuration import get_dhcore_workflow, get_hera_pipeline, save_workflow_source
 from digitalhub_runtime_hera.utils.functions import run_hera_build
 from digitalhub_runtime_hera.utils.outputs import build_status
 
+if typing.TYPE_CHECKING:
+    from digitalhub.plugins import Run
+
 logger = get_logger(__file__)
 
 
-class RuntimeHera(Runtime):
+class RuntimeHera(Runtime[RunSpecHeraRun]):
     """
     RuntimeHera class.
     """
@@ -26,9 +31,14 @@ class RuntimeHera(Runtime):
         super().__init__(project)
         self.runtime_dir = self._working_dir("runtime_hera")
 
-    def run(self, run: dict) -> dict:
+    def run(self, run: Run[RunSpecHeraRun]) -> dict:
         """
         Run workflow.
+
+        Parameters
+        ----------
+        run : Run
+            The run.
 
         Returns
         -------
@@ -40,7 +50,7 @@ class RuntimeHera(Runtime):
         executable: Callable = self._get_executable(action)
 
         logger.info(f"Starting task {action}.")
-        spec = run.get("spec")
+        spec = run.spec
 
         logger.info("Collecting inputs.")
         workflow_args = self._collect_inputs(spec)
@@ -82,16 +92,14 @@ class RuntimeHera(Runtime):
     ##############################
     # Helpers
     ##############################
-    def _collect_inputs(self, spec: dict) -> dict:
+    def _collect_inputs(self, spec: RunSpecHeraRun) -> dict:
         """
         Collect inputs.
 
         Parameters
         ----------
-        spec : dict
+        spec : RunSpecHeraRun
             Run specs.
-        project : str
-            Name of the project.
 
         Returns
         -------
@@ -99,19 +107,19 @@ class RuntimeHera(Runtime):
             Parameters.
         """
         logger.info("Getting parameters.")
-        return spec.get("parameters", {})
+        return spec.parameters or {}
 
     ##############################
     # Configuration
     ##############################
 
-    def _configure_execution(self, spec: dict) -> Callable:
+    def _configure_execution(self, spec: RunSpecHeraRun) -> Callable:
         """
         Create Hera pipeline and prepare parameters.
 
         Parameters
         ----------
-        spec : dict
+        spec : RunSpecHeraRun
             Run specs.
 
         Returns
@@ -121,7 +129,7 @@ class RuntimeHera(Runtime):
         """
         # Setup function source and specs
         logger.info("Getting workflow source, specs and pipeline.")
-        dhcore_workflow = get_dhcore_workflow(spec.get("workflow"))
+        dhcore_workflow = get_dhcore_workflow(spec.workflow)
         workflow_source = save_workflow_source(
             self.runtime_dir,
             dhcore_workflow.spec.to_dict().get("source"),

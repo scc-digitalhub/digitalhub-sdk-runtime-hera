@@ -38,24 +38,6 @@
     "digitalhub_runtime_hera/runtimes/runtime.py": [
       {
         "rule": "invalid-argument-type",
-        "startColumn": 45,
-        "endColumn": 49,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 60,
-        "endColumn": 64,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
-        "startColumn": 46,
-        "endColumn": 66,
-        "lineCount": 1
-      },
-      {
-        "rule": "invalid-argument-type",
         "startColumn": 12,
         "endColumn": 56,
         "lineCount": 1
