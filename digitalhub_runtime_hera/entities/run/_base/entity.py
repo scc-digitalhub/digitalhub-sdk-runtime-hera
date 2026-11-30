@@ -4,22 +4,13 @@
 
 from __future__ import annotations
 
-import typing
-
 from digitalhub.plugins import ResultsRunMixin, Run
 
-if typing.TYPE_CHECKING:
-    from digitalhub_runtime_hera.entities.run._base.spec import RunSpecHeraRun
-    from digitalhub_runtime_hera.entities.run._base.status import RunStatusHeraRun
+from digitalhub_runtime_hera.entities.run._base.spec import RunSpecHeraRun
+from digitalhub_runtime_hera.entities.run._base.status import RunStatusHeraRun
 
 
-class RunHeraRun(ResultsRunMixin, Run):
+class RunHeraRun(ResultsRunMixin, Run[RunSpecHeraRun, RunStatusHeraRun]):
     """
     RunHeraRun class.
     """
-
-    def __init__(self, *args, **kwargs) -> None:
-        super().__init__(*args, **kwargs)
-
-        self.spec: RunSpecHeraRun
-        self.status: RunStatusHeraRun
