@@ -23,18 +23,6 @@ DEFAULT_PY_FILE = "main.py"
 def _get_workflow_file_path(path: Path, handler: str) -> Path:
     """
     Get workflow file path from handler.
-
-    Parameters
-    ----------
-    path : Path
-        Root path where the workflow source is located.
-    handler : str
-        Workflow handler.
-
-    Returns
-    -------
-    Path
-        Path to the workflow Python file.
     """
     if ":" in handler:
         handler_parts = handler.split(":")[0].split(".")
@@ -45,16 +33,6 @@ def _get_workflow_file_path(path: Path, handler: str) -> Path:
 def _extract_handler_function_name(handler: str) -> str:
     """
     Extract function name from handler string.
-
-    Parameters
-    ----------
-    handler : str
-        Handler string.
-
-    Returns
-    -------
-    str
-        Function name.
     """
     if ":" in handler:
         return handler.split(":")[-1]
@@ -64,16 +42,6 @@ def _extract_handler_function_name(handler: str) -> str:
 def get_dhcore_workflow(workflow_string: str) -> Workflow:
     """
     Get DHCore workflow.
-
-    Parameters
-    ----------
-    workflow_string : str
-        Workflow string in format 'workflow://project/name:uuid'.
-
-    Returns
-    -------
-    Workflow
-        DHCore workflow.
     """
     ref = EntityRef.parse(workflow_string)
     logger.info(f"Getting workflow {ref.name}:{ref.id}.")
@@ -88,18 +56,6 @@ def get_dhcore_workflow(workflow_string: str) -> Workflow:
 def save_workflow_source(path: Path, source_spec: dict) -> Path:
     """
     Save workflow source from various sources.
-
-    Parameters
-    ----------
-    path : Path
-        Path where to save the workflow source.
-    source_spec : dict
-        Workflow source spec.
-
-    Returns
-    -------
-    Path
-        Path to the workflow Python file.
     """
     base64 = source_spec.get("base64")
     source = source_spec.get("source")
@@ -122,20 +78,6 @@ def save_workflow_source(path: Path, source_spec: dict) -> Path:
 def get_hera_pipeline(name: str, source: Path, handler: str) -> Callable:
     """
     Get Hera pipeline by importing it from source.
-
-    Parameters
-    ----------
-    name : str
-        Name of the workflow.
-    source : Path
-        Path to the workflow source file.
-    handler : str
-        Handler of the workflow.
-
-    Returns
-    -------
-    Callable
-        Hera pipeline function.
     """
     try:
         function_name = _extract_handler_function_name(handler)

@@ -13,16 +13,6 @@ from digitalhub.utils.generic_utils import encode_string
 def run_hera_build(pipeline: Callable, *args, **kwargs) -> dict:
     """
     Build Hera pipeline as YAML.
-
-    Parameters
-    ----------
-    pipeline : Callable
-        Hera pipeline function.
-
-    Returns
-    -------
-    dict
-        Pipeline spec.
     """
     from hera.workflows import Workflow
 

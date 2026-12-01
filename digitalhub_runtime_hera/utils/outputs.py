@@ -13,16 +13,6 @@ logger = get_logger(__file__)
 def build_status(build: dict) -> dict:
     """
     Build status.
-
-    Parameters
-    ----------
-    build : dict
-        The built workflow.
-
-    Returns
-    -------
-    dict
-        The status.
     """
     try:
         return {"state": State.COMPLETED.value, "results": build}

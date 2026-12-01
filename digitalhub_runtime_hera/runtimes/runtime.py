@@ -34,16 +34,6 @@ class RuntimeHera(Runtime[RunSpecHeraRun]):
     def run(self, run: Run[RunSpecHeraRun]) -> dict:
         """
         Run workflow.
-
-        Parameters
-        ----------
-        run : Run
-            The run.
-
-        Returns
-        -------
-        dict
-            Status of the executed run.
         """
         logger.info("Validating task.")
         action = self._validate_task(run)
@@ -74,16 +64,6 @@ class RuntimeHera(Runtime[RunSpecHeraRun]):
     def _get_executable(action: str) -> Callable:
         """
         Select workflow according to action.
-
-        Parameters
-        ----------
-        action : str
-            Action to execute.
-
-        Returns
-        -------
-        Callable
-            Workflow to execute.
         """
         if action == ExecutableActions.BUILD.value:
             return run_hera_build
@@ -95,16 +75,6 @@ class RuntimeHera(Runtime[RunSpecHeraRun]):
     def _collect_inputs(self, spec: RunSpecHeraRun) -> dict:
         """
         Collect inputs.
-
-        Parameters
-        ----------
-        spec : RunSpecHeraRun
-            Run specs.
-
-        Returns
-        -------
-        dict
-            Parameters.
         """
         logger.info("Getting parameters.")
         return spec.parameters or {}
@@ -116,16 +86,6 @@ class RuntimeHera(Runtime[RunSpecHeraRun]):
     def _configure_execution(self, spec: RunSpecHeraRun) -> Callable:
         """
         Create Hera pipeline and prepare parameters.
-
-        Parameters
-        ----------
-        spec : RunSpecHeraRun
-            Run specs.
-
-        Returns
-        -------
-        Callable
-            Hera pipeline function.
         """
         # Setup function source and specs
         logger.info("Getting workflow source, specs and pipeline.")
