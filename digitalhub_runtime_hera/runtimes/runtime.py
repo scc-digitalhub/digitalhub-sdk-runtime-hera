@@ -90,15 +90,11 @@ class RuntimeHera(Runtime[RunSpecHeraRun]):
         # Setup function source and specs
         logger.info("Getting workflow source, specs and pipeline.")
         dhcore_workflow = get_dhcore_workflow(spec.workflow)
-        workflow_source = save_workflow_source(
-            self.runtime_dir,
-            dhcore_workflow.spec.to_dict().get("source"),
-        )
-        return get_hera_pipeline(
-            dhcore_workflow.name,
-            workflow_source,
-            dhcore_workflow.spec.to_dict().get("source", {}).get("handler"),
-        )
+        source = dhcore_workflow.spec.to_dict().get("source")
+        if source is None:
+            raise RuntimeError(f"Workflow '{dhcore_workflow.name}' has no source.")
+        workflow_source = save_workflow_source(self.runtime_dir, source)
+        return get_hera_pipeline(dhcore_workflow.name, workflow_source, source.get("handler"))
 
     ##############################
     # Cleanup

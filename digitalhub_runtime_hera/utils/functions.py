@@ -4,13 +4,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
 from inspect import signature
+from types import FunctionType
 
 from digitalhub.utils.generic_utils import encode_string
 
 
-def run_hera_build(pipeline: Callable, *args, **kwargs) -> dict:
+def run_hera_build(pipeline: FunctionType, *args, **kwargs) -> dict:
     """
     Build Hera pipeline as YAML.
     """

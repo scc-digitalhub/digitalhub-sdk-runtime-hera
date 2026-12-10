@@ -11,20 +11,12 @@ from digitalhub.plugins import HandlerSourceCode
 from pydantic import BaseModel, ConfigDict, Field
 
 
-class SourceLang(Enum):
-    """
-    Source code language.
-    """
-
-    PYTHON = "python"
-
-
 class HeraSourceCode(HandlerSourceCode):
     """Source code model for Hera workflows."""
 
     DEFAULT_LANG: ClassVar[str | None] = "python"
+    LANGS: ClassVar[tuple[str, ...] | None] = ("python",)
     REQUIRE_HANDLER: ClassVar[bool] = True
-    lang: SourceLang = Field(default=SourceLang.PYTHON, validate_default=True)
 
 
 SourceValidator = HeraSourceCode

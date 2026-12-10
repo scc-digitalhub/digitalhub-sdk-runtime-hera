@@ -17,7 +17,7 @@ from hera.workflows import models as m
 from hera.workflows._context import _context
 
 
-def step(**step_kwargs) -> Task:
+def step(**step_kwargs) -> Task | Step:
     """
     Create a step from a container template and function name.
 
@@ -29,9 +29,9 @@ def step(**step_kwargs) -> Task:
 
     Returns
     -------
-    Task
-        A Hera task object configured with the specified container template
-        and parameters.
+    Task | Step
+        A Hera task inside a DAG, or a step inside Steps, configured with
+        the specified container template and parameters.
 
     Raises
     ------
@@ -165,13 +165,13 @@ class PipelineParamEncoder(json.JSONEncoder):
     their value attribute instead of the full object.
     """
 
-    def default(self, obj):
+    def default(self, o):
         """
         Override default method to handle Parameter objects.
 
         Parameters
         ----------
-        obj : any
+        o : any
             Object to encode.
 
         Returns
@@ -180,6 +180,6 @@ class PipelineParamEncoder(json.JSONEncoder):
             The object's value if it's a Parameter, otherwise defers
             to the parent class default method.
         """
-        if isinstance(obj, Parameter):
-            return obj.value
-        return super().default(obj)
+        if isinstance(o, Parameter):
+            return o.value
+        return super().default(o)

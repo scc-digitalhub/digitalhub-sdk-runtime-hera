@@ -4,6 +4,7 @@
 
 import pytest
 from digitalhub.factory.registry import registry
+from digitalhub.utils.exceptions import EntityError
 from pydantic import ValidationError
 
 from digitalhub_runtime_hera.entities._commons.enums import EntityKinds
@@ -26,7 +27,7 @@ def test_workflow_spec_requires_source_and_rejects_invalid_nested_values() -> No
     with pytest.raises(ValidationError):
         builder.build_spec()
 
-    with pytest.raises(ValidationError):
+    with pytest.raises(EntityError, match="Language must be one of: python"):
         builder.build_spec(source={"source": "main.py", "handler": "main", "lang": "invalid"})
 
 

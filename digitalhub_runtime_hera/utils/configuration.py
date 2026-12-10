@@ -44,6 +44,8 @@ def get_dhcore_workflow(workflow_string: str) -> Workflow:
     Get DHCore workflow.
     """
     ref = EntityRef.parse(workflow_string)
+    if ref.name is None:
+        raise RuntimeError(f"Workflow reference '{workflow_string}' has no name.")
     logger.info(f"Getting workflow {ref.name}:{ref.id}.")
     try:
         return get_workflow(ref.name, project=ref.project, entity_id=ref.id)
