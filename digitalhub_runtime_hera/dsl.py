@@ -24,8 +24,8 @@ def step(**step_kwargs) -> Task | Step:
     Parameters
     ----------
     **step_kwargs : dict
-        Keyword arguments for the container template. Accepts inputs, name,
-        function, workflow, and other parameters for task configuration.
+        Keyword arguments for ``container_template``: template, function,
+        function_id, name, inputs and outputs.
 
     Returns
     -------
@@ -35,7 +35,7 @@ def step(**step_kwargs) -> Task | Step:
 
     Raises
     ------
-    ValueError
+    TypeError
         If called outside of a DAG or Steps context.
     """
     inner_ctx = _context.pieces[-1]
@@ -62,7 +62,6 @@ def step(**step_kwargs) -> Task | Step:
     name += uuid4().hex[:8]
     name = slugify.slugify(name, lowercase=True, separator="-")[:63]
 
-    # If the inner context is a DAG, return a Task; otherwise, return a Step
     if isinstance(inner_ctx, DAG):
         return Task(name=name, template=container, arguments=inputs)
     return Step(name=name, template=container, arguments=inputs)
@@ -104,31 +103,25 @@ def container_template(
     Raises
     ------
     RuntimeError
-        If neither function nor workflow is provided, if the specified
-        entity is not found, or if the workflow image environment
+        If the function is not found, or if the workflow image environment
         variable is not set.
     """
 
     cmd = ["python"]
     args = ["step.py"]
 
-    # Add function
     try:
         project = os.environ.get(RuntimeEnvVar.PROJECT.value)
         exec_entity = get_function(function, project=project, entity_id=function_id)
     except Exception as e:
         raise RuntimeError("Function or workflow not found.") from e
     args.extend(["--entity", str(exec_entity.key)])
-
-    # Add kwargs
     args.extend(["--kwargs", json.dumps(template, cls=PipelineParamEncoder)])
 
-    # Get image stepper
     image = os.environ.get(ConfigurationVars.DHCORE_WORKFLOW_IMAGE.value)
     if image is None:
         raise RuntimeError(f"Env var '{ConfigurationVars.DHCORE_WORKFLOW_IMAGE.value}' is not set")
 
-    # Get step outputs
     outputs = outputs if outputs is not None else []
     step_outputs = []
     for o in outputs:
@@ -136,11 +129,9 @@ def container_template(
         step_outputs.append(Artifact(name=o, path=path))
         step_outputs.append(Parameter(name=o, value_from=m.ValueFrom(path=path), output=True))
 
-    # Get step inputs
     inputs = inputs if inputs is not None else []
     step_inputs = [Parameter(name=i) for i in inputs]
 
-    # Get step name
     cont_name = "container-"
     if name is not None:
         cont_name += name + "-"
@@ -158,28 +149,9 @@ def container_template(
 
 
 class PipelineParamEncoder(json.JSONEncoder):
-    """
-    Custom JSON encoder for pipeline parameters.
-
-    Extends json.JSONEncoder to handle Parameter objects by encoding
-    their value attribute instead of the full object.
-    """
+    """JSON encoder that encodes a hera ``Parameter`` as its value."""
 
     def default(self, o):
-        """
-        Override default method to handle Parameter objects.
-
-        Parameters
-        ----------
-        o : any
-            Object to encode.
-
-        Returns
-        -------
-        any
-            The object's value if it's a Parameter, otherwise defers
-            to the parent class default method.
-        """
         if isinstance(o, Parameter):
             return o.value
         return super().default(o)

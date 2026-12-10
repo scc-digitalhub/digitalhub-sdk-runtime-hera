@@ -49,9 +49,9 @@ hera = ExecFamily(
         ExecutableActions.BUILD: Action(
             task=BuilderDef(EntityKinds.TASK_HERA_BUILD, Task, TaskSpecWorkflow, Status, base=TaskBuilder),
             run=BuilderDef(EntityKinds.RUN_HERA_BUILD, RunHeraRun, RunSpecHeraRun, RunStatusHeraRun, base=RunBuilder),
+            runtime_builder=RUNTIME_HERA_BUILDER,
         ),
     },
-    runtime_builder=RUNTIME_HERA_BUILDER,
 )
 
 entity_plugins = (*hera.plugins(),)

@@ -10,6 +10,6 @@ from digitalhub_runtime_hera.runtimes.runtime import RuntimeHera
 
 
 class RuntimeHeraBuilder(RuntimeBuilder):
-    """RuntaimeHeraBuilder class."""
+    """RuntimeHeraBuilder class."""
 
     RUNTIME_CLASS = RuntimeHera

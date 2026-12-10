@@ -19,9 +19,6 @@ class HeraSourceCode(HandlerSourceCode):
     REQUIRE_HANDLER: ClassVar[bool] = True
 
 
-SourceValidator = HeraSourceCode
-
-
 class BuildLang(Enum):
     """
     Build language.

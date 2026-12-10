@@ -10,13 +10,13 @@ from types import FunctionType
 from digitalhub.utils.generic_utils import encode_string
 
 
-def run_hera_build(pipeline: FunctionType, *args, **kwargs) -> dict:
+def run_hera_build(pipeline: FunctionType) -> dict:
     """
     Build Hera pipeline as YAML.
     """
     from hera.workflows import Workflow
 
-    if dict(signature(pipeline).parameters):
+    if signature(pipeline).parameters:
         raise RuntimeError(f"Function {pipeline.__name__} must not have arguments.")
     workflow = pipeline()
     if not isinstance(workflow, Workflow):

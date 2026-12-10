@@ -8,7 +8,7 @@ from digitalhub.utils.exceptions import EntityError
 from pydantic import ValidationError
 
 from digitalhub_runtime_hera.entities._commons.enums import EntityKinds
-from digitalhub_runtime_hera.entities.workflow.hera.models import BuildValidator, SourceValidator
+from digitalhub_runtime_hera.entities.workflow.hera.models import BuildValidator, HeraSourceCode
 
 
 def test_workflow_spec_validates_nested_runtime_models() -> None:
@@ -17,7 +17,7 @@ def test_workflow_spec_validates_nested_runtime_models() -> None:
         build={"base64": "encoded"},
     )
 
-    assert isinstance(spec.source, SourceValidator)
+    assert isinstance(spec.source, HeraSourceCode)
     assert isinstance(spec.build, BuildValidator)
 
 

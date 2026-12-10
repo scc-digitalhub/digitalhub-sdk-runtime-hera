@@ -20,25 +20,6 @@ logger = get_logger(__file__)
 DEFAULT_PY_FILE = "main.py"
 
 
-def _get_workflow_file_path(path: Path, handler: str) -> Path:
-    """
-    Get workflow file path from handler.
-    """
-    if ":" in handler:
-        handler_parts = handler.split(":")[0].split(".")
-        return Path(path, *handler_parts).with_suffix(".py")
-    return path.with_suffix(".py")
-
-
-def _extract_handler_function_name(handler: str) -> str:
-    """
-    Extract function name from handler string.
-    """
-    if ":" in handler:
-        return handler.split(":")[-1]
-    return handler
-
-
 def get_dhcore_workflow(workflow_string: str) -> Workflow:
     """
     Get DHCore workflow.
@@ -57,15 +38,13 @@ def get_dhcore_workflow(workflow_string: str) -> Workflow:
 
 def save_workflow_source(path: Path, source_spec: dict) -> Path:
     """
-    Save workflow source from various sources.
+    Save the workflow source in ``path`` and return the file that holds the handler.
     """
     base64 = source_spec.get("base64")
     source = source_spec.get("source")
     handler: str = source_spec["handler"]
 
-    # Base64-encoded source
     if base64 is not None:
-        path.mkdir(parents=True, exist_ok=True)
         file_path = path / DEFAULT_PY_FILE
         file_path.write_text(decode_base64_string(base64))
         return file_path
@@ -74,7 +53,9 @@ def save_workflow_source(path: Path, source_spec: dict) -> Path:
         raise RuntimeError("Workflow source not found in spec.")
 
     fetch_source(path, source)
-    return _get_workflow_file_path(path, handler)
+    if ":" in handler:
+        return Path(path, *handler.split(":")[0].split(".")).with_suffix(".py")
+    return path / DEFAULT_PY_FILE
 
 
 def get_hera_pipeline(name: str, source: Path, handler: str) -> Callable:
@@ -82,8 +63,7 @@ def get_hera_pipeline(name: str, source: Path, handler: str) -> Callable:
     Get Hera pipeline by importing it from source.
     """
     try:
-        function_name = _extract_handler_function_name(handler)
-        return import_function(source, function_name)
+        return import_function(source, handler.split(":")[-1])
     except Exception as e:
         msg = f"Error getting '{name}' Hera pipeline. Exception: {e.__class__}. Error: {e.args}"
         logger.exception(msg)
