@@ -8,10 +8,8 @@ import typing
 from collections.abc import Callable
 from pathlib import Path
 
-from digitalhub.entities.workflow.crud import get_workflow
-from digitalhub.plugins import EntityRef, fetch_source
-from digitalhub.utils.generic_utils import decode_base64_string, import_function
-from digitalhub.utils.logger.logger import get_logger
+from digitalhub import get_workflow
+from digitalhub.plugins import EntityRef, decode_base64_string, fetch_source, get_logger, import_function
 
 if typing.TYPE_CHECKING:
     from digitalhub.plugins import Workflow

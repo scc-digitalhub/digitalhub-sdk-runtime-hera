@@ -7,7 +7,7 @@ from __future__ import annotations
 from inspect import signature
 from types import FunctionType
 
-from digitalhub.utils.generic_utils import encode_string
+from digitalhub.plugins import encode_string
 
 
 def run_hera_build(pipeline: FunctionType) -> dict:

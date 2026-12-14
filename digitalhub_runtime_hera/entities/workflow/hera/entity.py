@@ -4,8 +4,7 @@
 
 from __future__ import annotations
 
-from digitalhub.plugins import ExecutableBuildMixin, SourceEntityMixin, Workflow
-from digitalhub.utils.file_utils import eval_py_type
+from digitalhub.plugins import ExecutableBuildMixin, SourceEntityMixin, Workflow, eval_py_type
 
 from digitalhub_runtime_hera.entities.workflow.hera.spec import WorkflowSpecHera
 

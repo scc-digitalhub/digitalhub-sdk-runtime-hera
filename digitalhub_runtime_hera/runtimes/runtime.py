@@ -7,8 +7,7 @@ from __future__ import annotations
 import shutil
 import typing
 
-from digitalhub.plugins import ExecutableActions, Runtime, State
-from digitalhub.utils.logger.logger import get_logger
+from digitalhub.plugins import ExecutableActions, Runtime, State, get_logger
 
 from digitalhub_runtime_hera.entities.run._base.spec import RunSpecHeraRun
 from digitalhub_runtime_hera.utils.configuration import get_dhcore_workflow, get_hera_pipeline, save_workflow_source

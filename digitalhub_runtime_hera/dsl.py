@@ -9,9 +9,8 @@ import os
 from uuid import uuid4
 
 import slugify
-from digitalhub.entities.function.crud import get_function
-from digitalhub.runtimes.enums import RuntimeEnvVar
-from digitalhub.stores.client.common.enums import ConfigurationVars
+from digitalhub import get_function
+from digitalhub.plugins import ConfigurationVars, RuntimeEnvVar
 from hera.workflows import DAG, Artifact, Container, Parameter, Step, Steps, Task
 from hera.workflows import models as m
 from hera.workflows._context import _context
