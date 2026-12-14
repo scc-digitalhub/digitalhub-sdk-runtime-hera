@@ -7,8 +7,8 @@ from __future__ import annotations
 from enum import Enum
 from typing import ClassVar
 
-from digitalhub.plugins import HandlerSourceCode
-from pydantic import BaseModel, ConfigDict, Field
+from digitalhub.plugins import HandlerSourceCode, SectionModel
+from pydantic import Field
 
 
 class HeraSourceCode(HandlerSourceCode):
@@ -27,12 +27,10 @@ class BuildLang(Enum):
     YAML = "yaml"
 
 
-class BuildValidator(BaseModel):
+class BuildValidator(SectionModel):
     """
     Build params.
     """
-
-    model_config = ConfigDict(use_enum_values=True)
 
     base64: str | None = None
     "Argo workflow (base64 encoded)."
