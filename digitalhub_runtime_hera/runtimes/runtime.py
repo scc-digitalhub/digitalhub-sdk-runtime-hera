@@ -5,7 +5,9 @@
 from __future__ import annotations
 
 import shutil
+import tempfile
 import typing
+from pathlib import Path
 
 from digitalhub.plugins import ExecutableActions, Runtime, State, get_logger
 
@@ -24,13 +26,9 @@ class RuntimeHera(Runtime[RunSpecHeraRun]):
     RuntimeHera class.
     """
 
-    def __init__(self, project: str) -> None:
-        super().__init__(project)
-        self.runtime_dir = self._working_dir("runtime_hera")
-
     def run(self, run: Run[RunSpecHeraRun]) -> dict:
         """
-        Run workflow.
+        Build the workflow from its source, saved in a directory of the run that is then removed.
         """
         logger.info("Validating task.")
         action = self._validate_task(run)
@@ -43,14 +41,15 @@ class RuntimeHera(Runtime[RunSpecHeraRun]):
         source = workflow.spec.to_dict().get("source")
         if source is None:
             raise RuntimeError(f"Workflow '{workflow.name}' has no source.")
-        workflow_source = save_workflow_source(self.runtime_dir, source)
-        pipeline = get_hera_pipeline(workflow.name, workflow_source, source.get("handler"))
+        run_dir = Path(tempfile.mkdtemp(prefix="runtime_hera_"))
+        try:
+            workflow_source = save_workflow_source(run_dir, source)
+            pipeline = get_hera_pipeline(workflow.name, workflow_source, source.get("handler"))
 
-        logger.info("Executing workflow.")
-        results = self._execute(run_hera_build, pipeline)
-
-        logger.info("Cleanup")
-        shutil.rmtree(self.runtime_dir, ignore_errors=True)
+            logger.info("Executing workflow.")
+            results = self._execute(run_hera_build, pipeline)
+        finally:
+            shutil.rmtree(run_dir, ignore_errors=True)
 
         logger.info("Task completed, returning run status.")
         return {"state": State.COMPLETED.value, "results": results}
