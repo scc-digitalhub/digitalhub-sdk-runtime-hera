@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "digitalhub-runtime-hera"
-version = "0.16.1b4"
+version = "0.16.2b0"
 description = "Hera runtime for DHCore"
 readme = "README.md"
 authors = [
@@ -23,14 +23,14 @@ classifiers = [
 keywords = ["data", "dataops", "kubernetes"]
 requires-python = ">=3.10, <3.15"
 dependencies = [
-    "digitalhub[full]>=0.16.1b3, <0.17"
+    "digitalhub[full]>=0.16.2b0, <0.17"
 ]
 [project.optional-dependencies]
 local = [
     "hera",
 ]
 dev = [
-    "digitalhub[dev]>=0.16.1b3, <0.17"
+    "digitalhub[dev]>=0.16.2b0, <0.17"
 ]
 
 [project.entry-points."digitalhub.runtimes"]
@@ -60,7 +60,7 @@ baseline = "ty-baseline.json"
 allowed-unresolved-imports = ["hera.**"]
 
 [tool.bumpver]
-current_version = "0.16.1b4"
+current_version = "0.16.2b0"
 version_pattern = "MAJOR.MINOR.PATCH[PYTAGNUM]"
 commit_message  = "Bump version {old_version} -> {new_version}"
 commit          = false
