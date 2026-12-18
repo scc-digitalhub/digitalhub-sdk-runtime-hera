@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from digitalhub.plugins import RunStatusWorkflow
+from digitalhub.plugins import RunStatusWorkflow, WorkflowStep
 
 
 def _seconds(node: dict) -> float | None:
@@ -26,7 +26,7 @@ class RunStatusHeraRun(RunStatusWorkflow):
     results: dict | None = None
     nodes: list[dict] | None = None
 
-    def steps(self) -> dict[str, tuple[str, float | None]]:
+    def steps(self) -> dict[str, WorkflowStep]:
         """Pods of the workflow by function and action, or by Argo name when these are missing or shared."""
         pods = [node for node in self.nodes or [] if node["type"] == "Pod"]
         labels = [
@@ -34,6 +34,8 @@ class RunStatusHeraRun(RunStatusWorkflow):
             for node in pods
         ]
         return {
-            label if labels.count(label) == 1 else node["display_name"]: (node["state"], _seconds(node))
+            label if labels.count(label) == 1 else node["display_name"]: WorkflowStep(
+                node["state"], _seconds(node), node.get("exit_code")
+            )
             for node, label in zip(pods, labels)
         }

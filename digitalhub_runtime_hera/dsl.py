@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from uuid import uuid4
 
 import slugify
@@ -14,6 +15,11 @@ from digitalhub.plugins import ConfigurationVars, RuntimeEnvVar
 from hera.workflows import DAG, Artifact, Container, Parameter, Step, Steps, Task
 from hera.workflows import models as m
 from hera.workflows._context import _context
+
+# Core names the steps in the run status from these labels of their templates.
+LABEL_PREFIX = "hera-digitalhub-runtime-"
+# Kubernetes label values: at most 63 characters, alphanumeric at both ends.
+LABEL_VALUE = re.compile(r"[A-Za-z0-9]([-A-Za-z0-9_.]{0,61}[A-Za-z0-9])?")
 
 
 def step(**step_kwargs) -> Task | Step:
@@ -66,6 +72,14 @@ def step(**step_kwargs) -> Task | Step:
     return Step(name=name, template=container, arguments=inputs)
 
 
+def _labels(function: str, function_id: str, action: str | None) -> dict[str, str]:
+    """Labels of the template of a step, without values Kubernetes does not accept as label values."""
+    labels = {"function": function, "function_id": function_id, "action": action}
+    return {
+        LABEL_PREFIX + key: value for key, value in labels.items() if value is not None and LABEL_VALUE.fullmatch(value)
+    }
+
+
 def container_template(
     template: dict,
     function: str,
@@ -77,6 +91,9 @@ def container_template(
 ) -> Container:
     """
     Create a Hera container template for workflow execution.
+
+    The template carries the labels Core reads to name the step in the
+    run status: function name and id, and action.
 
     Parameters
     ----------
@@ -144,6 +161,7 @@ def container_template(
         args=args,
         outputs=step_outputs,
         inputs=step_inputs,
+        labels=_labels(exec_entity.name, exec_entity.id, template.get("action")),
     )
 
 

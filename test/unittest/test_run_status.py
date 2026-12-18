@@ -2,6 +2,8 @@
 #
 # SPDX-License-Identifier: Apache-2.0
 
+from digitalhub.plugins import WorkflowStep
+
 from digitalhub_runtime_hera.entities.run._base.status import RunStatusHeraRun
 
 
@@ -15,13 +17,14 @@ def _node(display_name: str, node_type: str = "Pod", **fields) -> dict:
         "state": "Running",
         "start_time": "2026-12-18T10:00:00Z",
         "end_time": None,
+        "exit_code": None,
         "function": None,
         "action": None,
         **fields,
     }
 
 
-def test_steps_are_the_pods_by_function_and_action_with_their_duration_once_finished() -> None:
+def test_steps_are_the_pods_by_function_and_action_with_duration_and_exit_code_once_finished() -> None:
     status = RunStatusHeraRun(
         state="RUNNING",
         nodes=[
@@ -32,8 +35,16 @@ def test_steps_are_the_pods_by_function_and_action_with_their_duration_once_fini
                 action="job",
                 state="Succeeded",
                 end_time="2026-12-18T10:01:02Z",
+                exit_code="0",
             ),
-            _node("dag-op-process-spire-5e6f7a8b", function="process-spire", action="job"),
+            _node(
+                "dag-op-process-spire-5e6f7a8b",
+                function="process-spire",
+                action="job",
+                state="Failed",
+                end_time="2026-12-18T10:00:30Z",
+                exit_code="1",
+            ),
             _node(
                 "dag-op-process-measures-9c0d1e2f",
                 function="process-measures",
@@ -45,9 +56,9 @@ def test_steps_are_the_pods_by_function_and_action_with_their_duration_once_fini
     )
 
     assert status.steps() == {
-        "download-data (job)": ("Succeeded", 62.0),
-        "process-spire (job)": ("Running", None),
-        "process-measures (job)": ("Pending", None),
+        "download-data (job)": WorkflowStep("Succeeded", 62.0, "0"),
+        "process-spire (job)": WorkflowStep("Failed", 30.0, "1"),
+        "process-measures (job)": WorkflowStep("Pending"),
     }
 
 
@@ -61,16 +72,16 @@ def test_steps_with_the_same_function_and_action_go_by_their_argo_name() -> None
     )
 
     assert status.steps() == {
-        "dag-op-train-1a2b3c4d": ("Running", None),
-        "dag-op-train-5e6f7a8b": ("Running", None),
-        "train (build)": ("Running", None),
+        "dag-op-train-1a2b3c4d": WorkflowStep("Running"),
+        "dag-op-train-5e6f7a8b": WorkflowStep("Running"),
+        "train (build)": WorkflowStep("Running"),
     }
 
 
 def test_a_step_without_a_function_goes_by_its_argo_name() -> None:
     status = RunStatusHeraRun(nodes=[_node("plain-container")])
 
-    assert status.steps() == {"plain-container": ("Running", None)}
+    assert status.steps() == {"plain-container": WorkflowStep("Running")}
 
 
 def test_a_run_without_nodes_has_no_steps() -> None:
