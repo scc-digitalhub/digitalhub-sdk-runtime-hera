@@ -8,6 +8,8 @@ from unittest.mock import Mock
 import pytest
 from digitalhub.plugins import ConfigurationVars
 
+pytest.importorskip("hera")
+
 import digitalhub_runtime_hera.dsl as dsl_module
 
 

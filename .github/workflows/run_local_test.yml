@@ -32,7 +32,7 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "./digitalhub-sdk[dev]" ".[dev]"
+          python -m pip install "./digitalhub-sdk[dev]" ".[dev,local]"
       - name: Get schema files from core
         run: |
           wget https://github.com/scc-digitalhub/digitalhub-core/archive/main.zip
